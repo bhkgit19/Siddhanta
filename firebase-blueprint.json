@@ -1,0 +1,259 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Per-user vault metadata and calculation preferences (no raw birth PII).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "vaultSalt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "vaultVerifier": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "vaultIv": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "vaultIterations": {
+          "type": "number"
+        },
+        "defaultChartStyle": {
+          "type": "string",
+          "enum": ["south", "north"],
+          "maxLength": 16
+        },
+        "defaultAyanamsa": {
+          "type": "string",
+          "enum": ["lahiri", "true_chitrapaksha", "raman", "kp", "fagan_bradley"],
+          "maxLength": 32
+        },
+        "defaultHouseSystem": {
+          "type": "string",
+          "enum": ["whole_sign", "equal", "sripati", "placidus"],
+          "maxLength": 24
+        },
+        "defaultNodeMode": {
+          "type": "string",
+          "enum": ["true", "mean"],
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "vaultSalt",
+        "vaultVerifier",
+        "vaultIv",
+        "vaultIterations",
+        "defaultChartStyle",
+        "defaultAyanamsa",
+        "defaultHouseSystem",
+        "defaultNodeMode",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EncryptedChartRecord": {
+      "title": "EncryptedChartRecord",
+      "description": "Client-side AES-256-GCM encrypted birth chart record with explicit consent flags.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "isSelf": {
+          "type": "boolean"
+        },
+        "subjectConsentRecorded": {
+          "type": "boolean"
+        },
+        "researchConsentOptIn": {
+          "type": "boolean"
+        },
+        "encryptedPayload": {
+          "type": "string",
+          "maxLength": 32768
+        },
+        "iv": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "schemaVersion": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "isSelf",
+        "subjectConsentRecorded",
+        "researchConsentOptIn",
+        "encryptedPayload",
+        "iv",
+        "schemaVersion",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "JournalEntryRecord": {
+      "title": "JournalEntryRecord",
+      "description": "Pre-event timestamped prediction journal entry with encrypted statement and chance-calibrated outcome grading.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "chartId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "techniqueUsed": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "sourceCitation": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "targetStartDate": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "targetEndDate": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "priorProbability": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "hit", "miss", "unclear"],
+          "maxLength": 16
+        },
+        "encryptedStatement": {
+          "type": "string",
+          "maxLength": 8192
+        },
+        "statementIv": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "encryptedOutcomeNotes": {
+          "type": "string",
+          "maxLength": 8192
+        },
+        "outcomeIv": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "loggedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "chartId",
+        "category",
+        "techniqueUsed",
+        "sourceCitation",
+        "targetStartDate",
+        "targetEndDate",
+        "priorProbability",
+        "status",
+        "encryptedStatement",
+        "statementIv",
+        "encryptedOutcomeNotes",
+        "outcomeIv",
+        "loggedAt",
+        "updatedAt"
+      ]
+    },
+    "ConsentAuditRecord": {
+      "title": "ConsentAuditRecord",
+      "description": "Append-only audit record for third-party chart and research consent.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "chartId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "consentType": {
+          "type": "string",
+          "enum": ["third_party_chart", "research_opt_in"],
+          "maxLength": 32
+        },
+        "granted": {
+          "type": "boolean"
+        },
+        "recordedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "chartId", "consentType", "granted", "recordedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "User vault metadata and default calculation preferences."
+    },
+    "/users/{userId}/charts/{chartId}": {
+      "schema": "EncryptedChartRecord",
+      "description": "Client-side encrypted birth charts owned by the user."
+    },
+    "/users/{userId}/journalEntries/{entryId}": {
+      "schema": "JournalEntryRecord",
+      "description": "Pre-event prediction journal entries linked to user charts."
+    },
+    "/users/{userId}/consents/{consentId}": {
+      "schema": "ConsentAuditRecord",
+      "description": "Immutable consent audit trail for third-party charts and research opt-in."
+    }
+  }
+}

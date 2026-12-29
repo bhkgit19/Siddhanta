@@ -1,0 +1,591 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* ============================================================================
+   60-30-10 THEME TOKENS
+   Option 1 (Default): Midnight Celestial
+   Option 2: Vedic Manuscript (Warm Parchment, Lampblack Ink, Vermilion & Gold)
+   Option 3: Obsidian Earth
+   ============================================================================ */
+
+:root,
+[data-theme="midnight"] {
+  color-scheme: dark;
+  /* 60% Canvas */
+  --bg-canvas: #0B0E17;
+  /* 30% Surfaces */
+  --bg-surface: #151B2B;
+  --bg-subtle: #101523;
+  --bg-elevated: #1B2338;
+  --border-subtle: #242D45;
+  --border-strong: #344163;
+  --border-faint: #1C2438;
+  /* 10% Interactive Accents */
+  --accent-primary: #D4AF37;
+  --accent-primary-hover: #E3C254;
+  --accent-ink: #0B0E17;
+  --accent-secondary: #8E9BBD;
+  --accent-wash: rgba(212, 175, 55, 0.11);
+  --accent-border: rgba(212, 175, 55, 0.34);
+  /* Softened Non-Halation Typography */
+  --text-primary: #F1F0EA;
+  --text-body: #DCDCE0;
+  --text-secondary: #C6C9D4;
+  --text-muted: #9AA3B5;
+  /* Dark-Safe Semantic Status Tones */
+  --tone-positive: #63CF9E;
+  --tone-success: #63CF9E;
+  --tone-positive-bg: rgba(99, 207, 158, 0.10);
+  --tone-positive-border: rgba(99, 207, 158, 0.28);
+  --tone-warning: #E8B45E;
+  --tone-warning-bg: rgba(232, 180, 94, 0.10);
+  --tone-warning-border: rgba(232, 180, 94, 0.30);
+  --tone-danger: #EA7D71;
+  --tone-danger-bg: rgba(234, 125, 113, 0.11);
+  --tone-danger-border: rgba(234, 125, 113, 0.30);
+  /* Subtle SVG Glow */
+  --wheel-glow: rgba(212, 175, 55, 0.12);
+}
+
+[data-theme="manuscript"] {
+  color-scheme: light;
+  /* Scholarly Typography Pairing (Headings stay Cormorant Garamond, numerals stay JetBrains Mono) */
+  --font-sans: "Lora", Georgia, Cambria, serif;
+  /* 60% Aged Parchment Canvas */
+  --bg-canvas: #F4ECD8;
+  /* 30% Ivory-Vellum Folio Surfaces & Soft Sand */
+  --bg-surface: #FBF7EE;
+  --bg-subtle: #EFE5CE;
+  --bg-elevated: #F7F0DF;
+  --border-subtle: rgba(42, 31, 24, 0.16);
+  --border-strong: rgba(138, 90, 68, 0.45);
+  --border-faint: rgba(42, 31, 24, 0.09);
+  /* 10% Traditional Manuscript Pigments (Kumkum Vermilion + Antique Gold) */
+  --accent-primary: #9E2A2B;
+  --accent-primary-hover: #801F20;
+  --accent-ink: #FBF7EE;
+  --accent-secondary: #8C641F;
+  --accent-wash: rgba(166, 124, 46, 0.14);
+  --accent-border: rgba(158, 42, 43, 0.34);
+  /* Lampblack & Sepia Ink Hierarchy (WCAG AA+) */
+  --text-primary: #2A1F18;
+  --text-body: #3A2C22;
+  --text-secondary: #5C4938;
+  --text-muted: #6E5A47;
+  /* Traditional Mineral Status Pigments */
+  --tone-positive: #2D6A4F;
+  --tone-success: #2D6A4F;
+  --tone-positive-bg: rgba(45, 106, 79, 0.10);
+  --tone-positive-border: rgba(45, 106, 79, 0.32);
+  --tone-warning: #8C5E14;
+  --tone-warning-bg: rgba(176, 125, 43, 0.12);
+  --tone-warning-border: rgba(176, 125, 43, 0.36);
+  --tone-danger: #9E2A2B;
+  --tone-danger-bg: rgba(158, 42, 43, 0.09);
+  --tone-danger-border: rgba(158, 42, 43, 0.32);
+  /* Soft Antique-Gold Halo */
+  --wheel-glow: rgba(166, 124, 46, 0.18);
+  /* Chart & Folio Tokens */
+  --chart-line: #8A5A44;
+  --chart-border: #9E2A2B;
+  --folio-inner-rule: rgba(166, 124, 46, 0.18);
+}
+
+[data-theme="obsidian"] {
+  color-scheme: dark;
+  /* 60% Canvas */
+  --bg-canvas: #121210;
+  /* 30% Surfaces */
+  --bg-surface: #1D1C19;
+  --bg-subtle: #171614;
+  --bg-elevated: #262420;
+  --border-subtle: #2F2D27;
+  --border-strong: #454239;
+  --border-faint: #25231E;
+  /* 10% Interactive Accents */
+  --accent-primary: #E09F6B;
+  --accent-primary-hover: #EBB284;
+  --accent-ink: #121210;
+  --accent-secondary: #8FA69A;
+  --accent-wash: rgba(224, 159, 107, 0.12);
+  --accent-border: rgba(224, 159, 107, 0.35);
+  /* Softened Non-Halation Typography */
+  --text-primary: #EDEBE4;
+  --text-body: #DAD7CE;
+  --text-secondary: #C2BEB2;
+  --text-muted: #9E9A8E;
+  /* Dark-Safe Semantic Status Tones */
+  --tone-positive: #8FA69A;
+  --tone-success: #8FA69A;
+  --tone-positive-bg: rgba(143, 166, 154, 0.12);
+  --tone-positive-border: rgba(143, 166, 154, 0.32);
+  --tone-warning: #E09F6B;
+  --tone-warning-bg: rgba(224, 159, 107, 0.11);
+  --tone-warning-border: rgba(224, 159, 107, 0.30);
+  --tone-danger: #DF7A6D;
+  --tone-danger-bg: rgba(223, 122, 109, 0.12);
+  --tone-danger-border: rgba(223, 122, 109, 0.32);
+  /* Subtle SVG Glow */
+  --wheel-glow: rgba(224, 159, 107, 0.12);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-size: 16px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  button, a, input, select, textarea {
+    outline-color: var(--accent-primary);
+  }
+
+  select option {
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+  }
+}
+
+/* Smooth 220ms theme transitions (respects reduced motion) */
+@media (prefers-reduced-motion: no-preference) {
+  html,
+  body,
+  header,
+  aside,
+  main,
+  section,
+  article,
+  figure,
+  table,
+  th,
+  td {
+    transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease;
+  }
+}
+
+/* ============================================================================
+   VEDIC MANUSCRIPT AESTHETIC LAYER (Parchment Vignette, Paper Grain & Folios)
+   ============================================================================ */
+
+[data-theme="manuscript"] body {
+  background-color: #F4ECD8;
+  background-image: radial-gradient(
+    ellipse at center,
+    rgba(251, 247, 238, 0.45) 0%,
+    rgba(244, 236, 216, 0) 58%,
+    rgba(235, 224, 197, 0.92) 100%
+  );
+  background-attachment: fixed;
+}
+
+/* Subtle SVG fractal-noise paper grain overlay — never blocks pointer events */
+[data-theme="manuscript"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.038;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 240px 240px;
+}
+
+/* Folio double-hairline inner rule for major elevated surfaces */
+[data-theme="manuscript"] section[class*="bg-[var(--bg-surface)]"],
+[data-theme="manuscript"] figure[class*="bg-[var(--bg-surface)]"] {
+  box-shadow:
+    inset 0 0 0 1px var(--folio-inner-rule),
+    0 1px 2px rgba(42, 31, 24, 0.05);
+}
+
+/* Subtle antique-gold ornamental corner ticks on chart folios */
+[data-theme="manuscript"] figure[class*="bg-[var(--bg-surface)]"] {
+  position: relative;
+}
+
+[data-theme="manuscript"] figure[class*="bg-[var(--bg-surface)]"]::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  pointer-events: none;
+  border-radius: 10px;
+  background:
+    linear-gradient(#A67C2E, #A67C2E) left top / 10px 1px no-repeat,
+    linear-gradient(#A67C2E, #A67C2E) left top / 1px 10px no-repeat,
+    linear-gradient(#A67C2E, #A67C2E) right top / 10px 1px no-repeat,
+    linear-gradient(#A67C2E, #A67C2E) right top / 1px 10px no-repeat,
+    linear-gradient(#A67C2E, #A67C2E) left bottom / 10px 1px no-repeat,
+    linear-gradient(#A67C2E, #A67C2E) left bottom / 1px 10px no-repeat,
+    linear-gradient(#A67C2E, #A67C2E) right bottom / 10px 1px no-repeat,
+    linear-gradient(#A67C2E, #A67C2E) right bottom / 1px 10px no-repeat;
+  opacity: 0.45;
+}
+
+/* Hand-drawn Janma Patrika sepia/vermilion borders inside North/South Indian SVG charts */
+[data-theme="manuscript"] figure svg line[stroke="var(--border-subtle)"],
+[data-theme="manuscript"] figure svg polygon[stroke="var(--border-subtle)"],
+[data-theme="manuscript"] figure svg rect[stroke="var(--border-subtle)"] {
+  stroke: var(--chart-line);
+}
+
+[data-theme="manuscript"] figure svg > rect:first-of-type {
+  stroke: var(--chart-border);
+  stroke-width: 1.5;
+}
+
+/* Ornamental manuscript horizontal divider with centered diamond */
+.manuscript-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--accent-secondary);
+}
+
+.manuscript-divider::before,
+.manuscript-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background-color: var(--border-subtle);
+}
+
+/* Crisp warm sepia shadow on sticky mobile table column in Manuscript mode */
+[data-theme="manuscript"] .sticky-first-col th:first-child,
+[data-theme="manuscript"] .sticky-first-col td:first-child {
+  box-shadow: 4px 0 8px -4px rgba(42, 31, 24, 0.16);
+}
+
+/* Light-safe subtle tint for active tab count badges in Manuscript mode */
+[data-theme="manuscript"] [role="tab"][aria-selected="true"] .bg-black\/20 {
+  background-color: rgba(251, 247, 238, 0.22);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Serene micro-interactions & dark skeleton shimmer (compositor-only, motion-safe) */
+@keyframes serene-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.serene-enter {
+  animation: serene-fade-up 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes serene-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.serene-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--bg-subtle) 25%,
+    var(--bg-elevated) 50%,
+    var(--bg-subtle) 75%
+  );
+  background-size: 200% 100%;
+  animation: serene-shimmer 1.6s ease-in-out infinite;
+}
+
+.serene-card-lift {
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+.serene-card-lift:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-border);
+  background-color: var(--bg-elevated);
+}
+
+/* Astronomical planet & chart animations (GPU-friendly: transform, opacity, stroke-dashoffset) */
+@keyframes celestial-draw {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0.25;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+.celestial-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: celestial-draw 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes celestial-orbit-drift {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.celestial-orbit-drift {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: celestial-orbit-drift 140s linear infinite;
+}
+
+@keyframes planet-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.planet-enter {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: planet-enter 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes planet-halo-breathe {
+  0%, 100% {
+    opacity: 0.18;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(1.16);
+  }
+}
+
+.planet-halo-breathe {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: planet-halo-breathe 4.6s ease-in-out infinite;
+}
+
+@keyframes retro-dash-creep {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -12;
+  }
+}
+
+.retro-dash-creep {
+  animation: retro-dash-creep 3.2s linear infinite;
+}
+
+@keyframes now-beam-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(217, 167, 74, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(217, 167, 74, 0);
+  }
+}
+
+.now-beam-pulse {
+  animation: now-beam-pulse 2.6s ease-in-out infinite;
+}
+
+@keyframes sav-bar-rise {
+  from {
+    transform: scaleY(0);
+    opacity: 0.4;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+.sav-bar-rise {
+  transform-origin: bottom;
+  animation: sav-bar-rise 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes vedha-ray-draw {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0.1;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 0.85;
+  }
+}
+
+.vedha-ray-draw {
+  stroke-dasharray: 1;
+  animation: vedha-ray-draw 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes stambhana-ripple {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+
+.stambhana-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: stambhana-ripple 2.8s ease-out infinite;
+}
+
+@keyframes zone-wedge-breathe {
+  0%, 100% {
+    fill-opacity: 0.12;
+  }
+  50% {
+    fill-opacity: 0.24;
+  }
+}
+
+.zone-wedge-breathe {
+  animation: zone-wedge-breathe 4.4s ease-in-out infinite;
+}
+
+@keyframes tooltip-pop {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tooltip-pop {
+  animation: tooltip-pop 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.vastu-spoke-ease {
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Mobile ergonomics: prevent sideways rubber-banding & iOS Safari input auto-zoom */
+html,
+body {
+  overflow-x: clip;
+}
+
+@media (max-width: 639px) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Sticky first column helper for wide tables on mobile screens */
+@media (max-width: 767px) {
+  .sticky-first-col th:first-child,
+  .sticky-first-col td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background-color: var(--bg-surface);
+    box-shadow: 4px 0 8px -4px rgba(0, 0, 0, 0.35);
+  }
+  .sticky-first-col thead th:first-child {
+    background-color: var(--bg-subtle);
+    z-index: 3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .serene-enter,
+  .serene-skeleton,
+  .serene-card-lift,
+  .celestial-draw,
+  .celestial-orbit-drift,
+  .planet-enter,
+  .planet-halo-breathe,
+  .retro-dash-creep,
+  .now-beam-pulse,
+  .sav-bar-rise,
+  .vedha-ray-draw,
+  .stambhana-ripple,
+  .zone-wedge-breathe,
+  .tooltip-pop,
+  .vastu-spoke-ease {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+
+  header,
+  footer,
+  nav,
+  .print\:hidden {
+    display: none !important;
+  }
+
+  .consultation-print-root,
+  .consultation-print-root * {
+    color: #111827 !important;
+    border-color: #d1d5db !important;
+    background: transparent !important;
+  }
+}
+

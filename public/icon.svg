@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <radialGradient id="siddhanta-bg" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#1B2338" />
+      <stop offset="65%" stop-color="#111625" />
+      <stop offset="100%" stop-color="#0B0E17" />
+    </radialGradient>
+    <radialGradient id="siddhanta-glow" cx="50%" cy="50%" r="35%">
+      <stop offset="0%" stop-color="#D4AF37" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#D4AF37" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#siddhanta-bg)" />
+  <circle cx="256" cy="256" r="180" fill="url(#siddhanta-glow)" />
+  <circle cx="256" cy="256" r="184" stroke="#D4AF37" stroke-width="10" stroke-opacity="0.92" />
+  <circle cx="256" cy="256" r="144" stroke="#D4AF37" stroke-width="5" stroke-opacity="0.55" />
+  <rect x="157" y="157" width="198" height="198" stroke="#D4AF37" stroke-width="9" stroke-linejoin="round" />
+  <rect
+    x="157"
+    y="157"
+    width="198"
+    height="198"
+    stroke="#D4AF37"
+    stroke-width="9"
+    stroke-linejoin="round"
+    transform="rotate(45 256 256)"
+  />
+  <circle cx="256" cy="92" r="7" fill="#F1F0EA" />
+  <circle cx="420" cy="256" r="7" fill="#F1F0EA" />
+  <circle cx="256" cy="420" r="7" fill="#F1F0EA" />
+  <circle cx="92" cy="256" r="7" fill="#F1F0EA" />
+  <circle cx="256" cy="256" r="30" fill="#D4AF37" fill-opacity="0.32" />
+  <circle cx="256" cy="256" r="16" fill="#F1F0EA" />
+</svg>

@@ -1,0 +1,316 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Hardened Global Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function hasUserProfile(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId)) &&
+        get(/databases/$(database)/documents/users/$(userId)).data.ownerId == request.auth.uid;
+    }
+
+    function ownsChart(userId, chartId) {
+      return isValidId(chartId) &&
+        exists(/databases/$(database)/documents/users/$(userId)/charts/$(chartId)) &&
+        get(/databases/$(database)/documents/users/$(userId)/charts/$(chartId)).data.ownerId == request.auth.uid;
+    }
+
+    // Validation Blueprints (Synchronized verbatim with firebase-blueprint.json)
+    function isValidUserProfile(data) {
+      return data.ownerId is string &&
+        data.ownerId.size() <= 128 &&
+        data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.ownerId == request.auth.uid &&
+        data.vaultSalt is string &&
+        data.vaultSalt.size() >= 16 &&
+        data.vaultSalt.size() <= 64 &&
+        data.vaultVerifier is string &&
+        data.vaultVerifier.size() >= 16 &&
+        data.vaultVerifier.size() <= 512 &&
+        data.vaultIv is string &&
+        data.vaultIv.size() >= 12 &&
+        data.vaultIv.size() <= 64 &&
+        data.vaultIterations is int &&
+        data.vaultIterations >= 100000 &&
+        data.vaultIterations <= 1000000 &&
+        data.defaultChartStyle in ['south', 'north'] &&
+        data.defaultAyanamsa in ['lahiri', 'true_chitrapaksha', 'raman', 'kp', 'fagan_bradley'] &&
+        data.defaultHouseSystem in ['whole_sign', 'equal', 'sripati', 'placidus'] &&
+        data.defaultNodeMode in ['true', 'mean'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidChartRecord(data) {
+      return data.ownerId is string &&
+        data.ownerId.size() <= 128 &&
+        data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.ownerId == request.auth.uid &&
+        data.isSelf is bool &&
+        data.subjectConsentRecorded is bool &&
+        (data.isSelf == true || data.subjectConsentRecorded == true) &&
+        data.researchConsentOptIn is bool &&
+        data.encryptedPayload is string &&
+        data.encryptedPayload.size() >= 16 &&
+        data.encryptedPayload.size() <= 32768 &&
+        data.iv is string &&
+        data.iv.size() >= 12 &&
+        data.iv.size() <= 64 &&
+        data.schemaVersion is int &&
+        data.schemaVersion >= 1 &&
+        data.schemaVersion <= 10 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidJournalEntry(data) {
+      return data.ownerId is string &&
+        data.ownerId.size() <= 128 &&
+        data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.ownerId == request.auth.uid &&
+        data.chartId is string &&
+        data.chartId.size() <= 128 &&
+        data.chartId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.category is string &&
+        data.category.size() >= 1 &&
+        data.category.size() <= 40 &&
+        data.techniqueUsed is string &&
+        data.techniqueUsed.size() >= 1 &&
+        data.techniqueUsed.size() <= 80 &&
+        data.sourceCitation is string &&
+        data.sourceCitation.size() >= 1 &&
+        data.sourceCitation.size() <= 200 &&
+        data.targetStartDate is string &&
+        data.targetStartDate.size() <= 16 &&
+        data.targetStartDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+        data.targetEndDate is string &&
+        data.targetEndDate.size() <= 16 &&
+        data.targetEndDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+        data.priorProbability is number &&
+        data.priorProbability >= 0.05 &&
+        data.priorProbability <= 0.95 &&
+        data.status in ['pending', 'hit', 'miss', 'unclear'] &&
+        data.encryptedStatement is string &&
+        data.encryptedStatement.size() >= 16 &&
+        data.encryptedStatement.size() <= 8192 &&
+        data.statementIv is string &&
+        data.statementIv.size() >= 12 &&
+        data.statementIv.size() <= 64 &&
+        data.encryptedOutcomeNotes is string &&
+        data.encryptedOutcomeNotes.size() <= 8192 &&
+        data.outcomeIv is string &&
+        data.outcomeIv.size() <= 64 &&
+        data.loggedAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidConsentRecord(data) {
+      return data.ownerId is string &&
+        data.ownerId.size() <= 128 &&
+        data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.ownerId == request.auth.uid &&
+        data.chartId is string &&
+        data.chartId.size() <= 128 &&
+        data.chartId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.consentType in ['third_party_chart', 'research_opt_in'] &&
+        data.granted is bool &&
+        data.recordedAt is timestamp;
+    }
+
+    // Collection: /users/{userId}
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        incoming().keys().hasAll([
+          'ownerId', 'vaultSalt', 'vaultVerifier', 'vaultIv', 'vaultIterations',
+          'defaultChartStyle', 'defaultAyanamsa', 'defaultHouseSystem', 'defaultNodeMode',
+          'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'ownerId', 'vaultSalt', 'vaultVerifier', 'vaultIv', 'vaultIterations',
+          'defaultChartStyle', 'defaultAyanamsa', 'defaultHouseSystem', 'defaultNodeMode',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidUserProfile(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'defaultChartStyle', 'defaultAyanamsa', 'defaultHouseSystem', 'defaultNodeMode', 'updatedAt'
+          ]) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'vaultSalt', 'vaultVerifier', 'vaultIv', 'vaultIterations', 'updatedAt'
+          ])
+        );
+
+      allow delete: if false;
+
+      // Subcollection: /users/{userId}/charts/{chartId}
+      match /charts/{chartId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(chartId) && existing().ownerId == request.auth.uid;
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(chartId) &&
+          incoming().keys().hasAll([
+            'ownerId', 'isSelf', 'subjectConsentRecorded', 'researchConsentOptIn',
+            'encryptedPayload', 'iv', 'schemaVersion', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'ownerId', 'isSelf', 'subjectConsentRecorded', 'researchConsentOptIn',
+            'encryptedPayload', 'iv', 'schemaVersion', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidChartRecord(incoming()) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          hasUserProfile(userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(chartId) &&
+          isValidChartRecord(incoming()) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          hasUserProfile(userId) &&
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'encryptedPayload', 'iv', 'schemaVersion', 'updatedAt'
+            ]) ||
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'researchConsentOptIn', 'subjectConsentRecorded', 'updatedAt'
+            ])
+          );
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(chartId) && existing().ownerId == request.auth.uid;
+      }
+
+      // Subcollection: /users/{userId}/journalEntries/{entryId}
+      match /journalEntries/{entryId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(entryId) && existing().ownerId == request.auth.uid;
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(entryId) &&
+          incoming().keys().hasAll([
+            'ownerId', 'chartId', 'category', 'techniqueUsed', 'sourceCitation',
+            'targetStartDate', 'targetEndDate', 'priorProbability', 'status',
+            'encryptedStatement', 'statementIv', 'encryptedOutcomeNotes', 'outcomeIv',
+            'loggedAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'ownerId', 'chartId', 'category', 'techniqueUsed', 'sourceCitation',
+            'targetStartDate', 'targetEndDate', 'priorProbability', 'status',
+            'encryptedStatement', 'statementIv', 'encryptedOutcomeNotes', 'outcomeIv',
+            'loggedAt', 'updatedAt'
+          ]) &&
+          isValidJournalEntry(incoming()) &&
+          incoming().status == 'pending' &&
+          incoming().loggedAt == request.time &&
+          incoming().updatedAt == request.time &&
+          hasUserProfile(userId) &&
+          ownsChart(userId, incoming().chartId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(entryId) &&
+          isValidJournalEntry(incoming()) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().chartId == existing().chartId &&
+          incoming().loggedAt == existing().loggedAt &&
+          incoming().updatedAt == request.time &&
+          hasUserProfile(userId) &&
+          ownsChart(userId, incoming().chartId) &&
+          (
+            // Action 1: Edit prediction details while still pending (locked once graded)
+            (
+              existing().status == 'pending' &&
+              incoming().status == 'pending' &&
+              incoming().encryptedOutcomeNotes == existing().encryptedOutcomeNotes &&
+              incoming().outcomeIv == existing().outcomeIv &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'category', 'techniqueUsed', 'sourceCitation',
+                'targetStartDate', 'targetEndDate', 'priorProbability',
+                'encryptedStatement', 'statementIv', 'updatedAt'
+              ])
+            ) ||
+            // Action 2: One-time transition from pending to terminal verdict (does not alter statement)
+            (
+              existing().status == 'pending' &&
+              incoming().status in ['hit', 'miss', 'unclear'] &&
+              incoming().encryptedStatement == existing().encryptedStatement &&
+              incoming().statementIv == existing().statementIv &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'status', 'encryptedOutcomeNotes', 'outcomeIv', 'updatedAt'
+              ])
+            )
+          );
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(entryId) && existing().ownerId == request.auth.uid;
+      }
+
+      // Subcollection: /users/{userId}/consents/{consentId} (Append-Only)
+      match /consents/{consentId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(consentId) && existing().ownerId == request.auth.uid;
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(consentId) &&
+          incoming().keys().hasAll([
+            'ownerId', 'chartId', 'consentType', 'granted', 'recordedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'ownerId', 'chartId', 'consentType', 'granted', 'recordedAt'
+          ]) &&
+          isValidConsentRecord(incoming()) &&
+          incoming().recordedAt == request.time &&
+          hasUserProfile(userId) &&
+          ownsChart(userId, incoming().chartId);
+
+        allow update: if false;
+        allow delete: if false;
+      }
+    }
+  }
+}

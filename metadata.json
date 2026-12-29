@@ -1,0 +1,6 @@
+{
+  "name": "Siddhanta — Vedic Astrology & Vastu Workbench",
+  "description": "Swiss Ephemeris-backed Vedic astrology (Jyotish) calculation workbench with switchable South/North Indian charts, birth-time sensitivity analysis, encrypted cloud sync, and an empirical prediction journal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
